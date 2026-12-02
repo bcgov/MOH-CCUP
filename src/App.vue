@@ -56,6 +56,10 @@ export default {
   },
   created() {
     document.title = this.editPageTitle();
+    //log the version in local, dev and test only, all environments run the same image
+    if (/^localhost$|-(dev|test)\./.test(window.location.hostname)) {
+      console.log("Canonical Version:", project.version);
+    }
     spaEnvService
       .loadEnvs()
       .then(() => {
