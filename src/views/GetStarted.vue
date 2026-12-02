@@ -71,6 +71,8 @@ import UploadPortalOptions from "@/components/UploadPortalOptions.vue";
 </script>
 
 <script>
+import { features } from "@/constants/features";
+
 export default {
   name: "GetStarted",
   components: {},
@@ -84,7 +86,7 @@ export default {
   },
   computed: {
     radioUploadPortalOptions() {
-      return [
+      const options = [
         {
           id: "upload-portal-auth-in-prov",
           label:
@@ -147,6 +149,7 @@ export default {
           ],
         },
       ];
+      return features.nitaop ? options : options.filter((option) => option.value !== "nitaop");
     },
   },
   validations() {
