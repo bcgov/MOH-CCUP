@@ -36,3 +36,74 @@ body.no-scroll {
 .nitaop-page .md-radio label {
   font-weight: normal;
 }
+
+/* Rows on the reimbursement claims page: label, optional rate text, inputs and amount wrap on narrow screens. */
+.nitaop-page .claim-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* Everything before the amount. The fixed width lines the amounts up in one column and fits the kilometres row. */
+.nitaop-page .claim-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  width: 37.5rem;
+}
+
+@media (min-width: 992px) {
+  .nitaop-page .claim-row {
+    flex-wrap: nowrap;
+  }
+}
+
+.nitaop-page .claim-label {
+  margin-bottom: 0;
+  font-weight: bold;
+}
+
+.nitaop-page .claim-unit {
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+/* The row shows its own text, so the label is kept for screen readers only. */
+.nitaop-page .claim-field label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.nitaop-page .claim-field br {
+  display: none;
+}
+
+/* Calculated amounts look different from the fields that can be edited. */
+.nitaop-page .claim-field input[readonly] {
+  background-color: var(--bs-gray-100);
+}
+
+/* Compact Add and Delete buttons, smaller than the library default (150px by 40px) to match the design. */
+.nitaop-page button.claim-button {
+  min-width: 6rem;
+  min-height: 0;
+  padding: 0.125rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  /* clear of the sticky Continue bar when focus moves here after a delete */
+  scroll-margin-bottom: 6rem;
+}
+
+/* navy border as in the design; the library grey border is below 3:1 contrast on white.
+   Selectors include the element name to outrank the library button styles. */
+.nitaop-page button.claim-button,
+.nitaop-page button.claim-button:hover {
+  border-color: var(--bs-primary-nav);
+}

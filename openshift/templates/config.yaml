@@ -141,6 +141,9 @@ objects:
               proxy_read_timeout 300;
               proxy_connect_timeout 300;
               proxy_send_timeout 300;
+              # never pass an Authorization header from a response back to the browser: the middleware
+              # can echo the request headers, which would expose the Basic credentials msp-service adds
+              proxy_hide_header Authorization;
 
               location /api/logging {
                 if ( $request_method !~ ^(GET|POST|HEAD|OPTIONS)$ ) {

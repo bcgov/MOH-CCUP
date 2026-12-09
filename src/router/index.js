@@ -116,10 +116,10 @@ export const routes = {
     component: () => import("@/views/nitaop/TravelDetails.vue"),
   },
   NITAOP_STEP_3: {
-    path: "/nitaop/step-3",
-    title: "Step 3",
+    path: "/nitaop/reimbursement-claims",
+    title: "Reimbursement claims",
     name: "NitaopStep3",
-    component: () => import("@/views/nitaop/PlaceholderPage.vue"),
+    component: () => import("@/views/nitaop/ReimbursementClaims.vue"),
   },
   NITAOP_REVIEW_PAGE: {
     path: "/nitaop/review",
@@ -293,9 +293,9 @@ const router = createRouter({
       component: () => import("@/views/nitaop/TravelDetails.vue"),
     },
     {
-      path: "/nitaop/step-3",
+      path: "/nitaop/reimbursement-claims",
       name: "NitaopStep3",
-      component: () => import("@/views/nitaop/PlaceholderPage.vue"),
+      component: () => import("@/views/nitaop/ReimbursementClaims.vue"),
     },
     {
       path: "/nitaop/review",

@@ -197,3 +197,12 @@ export const tripTimeOrderValidator = (value, vm) => {
   }
   return departure >= previousArrival;
 };
+
+//a non-negative number within min and max, written with digits only and at most `decimals` decimals;
+//an empty value is invalid, so no separate required rule is needed
+export const numberRangeValidator = (min, max, decimals = 0) => {
+  const pattern = decimals ? new RegExp(`^\\d+(\\.\\d{1,${decimals}})?$`) : /^\d+$/;
+  return (value) => {
+    return typeof value === "string" && pattern.test(value) && value >= min && value <= max;
+  };
+};

@@ -9,8 +9,44 @@ const SUBMIT_FORM_URL = `${BASE_API_PATH}/claims.supportDocIntegration/submitFor
 const SUBMIT_OVERAGE_FORM_URL = `${BASE_API_PATH}/claims.supportDocIntegration/submitFormA`;
 const SUBMIT_INPROV_FORM_URL = `${BASE_API_PATH}/claims.supportDocIntegration/submitFormAuth`;
 const SUBMIT_ATTACHMENT_URL = `${BASE_API_PATH}/submit-attachment`;
+const NITAOP_RATES_URL = `${BASE_API_PATH}/claims.supportDocIntegration/getNtPrices`;
+const NITAOP_RATES_KEY = "nitaopRates";
 
 class ApiService {
+  //each request gets a new uuid, which the middleware logs for audit. The browser cache cannot
+  //revalidate a URL that changes every time, so the last body and its ETag are kept here and sent
+  //as If-None-Match; a 304 means the kept body is still current. Deployed, msp-service needs the
+  //captcha token like every other call, and holds each environment's middleware URL and credentials
+  async getNitaopRates(captchaToken) {
+    //the kept copy only saves a download; when storage is blocked or full the rates still load without it
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(NITAOP_RATES_KEY));
+    } catch {
+      //no kept copy, so the request goes out without If-None-Match
+    }
+    const response = await axios.get(`${NITAOP_RATES_URL}/${uuidv4()}`, {
+      headers: { ...this._getHeaders(captchaToken), ...(saved && { "If-None-Match": saved.etag }) },
+      //axios drops Content-Type when data is undefined; null keeps it, and the browser sends no body on a GET
+      data: null,
+      validateStatus: (status) => (status >= 200 && status < 300) || status === 304,
+    });
+    if (response.status === 304) {
+      return { ...response, data: saved.data };
+    }
+    if (response.headers.etag) {
+      try {
+        localStorage.setItem(
+          NITAOP_RATES_KEY,
+          JSON.stringify({ etag: response.headers.etag, data: response.data })
+        );
+      } catch {
+        //not kept; the next visit downloads the rates again
+      }
+    }
+    return response;
+  }
+
   validatePractitioner(practitioner, captchaStore) {
     const applicationUuid = captchaStore.applicationUuid;
     const captchaToken = captchaStore.captchaToken;
