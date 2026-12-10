@@ -341,6 +341,7 @@
           <div class="col-md-7">
             <FileUploader
               id="receipts"
+              :max-image-count="32"
               :model-value="claims.documents"
               @update:model-value="setClaim('documents', $event)"
             />
