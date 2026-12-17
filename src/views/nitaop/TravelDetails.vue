@@ -87,7 +87,7 @@
                   label="Delete"
                   :aria-label="`Delete Trip # ${index + 1}`"
                   :color="'white'"
-                  @click="store.deleteTrip(index)"
+                  @click="deleteTrip(index)"
                 />
               </div>
               <NitaopTrip
@@ -193,6 +193,16 @@ export default {
         trip.date instanceof Date && isValid(trip.date) ? format(trip.date, "MMM d, yyyy") : "";
       return [date, route, patients].filter(Boolean).join(" - ");
     },
+    //keep focus in the page: previous trip's toggle, else the Add community button
+    async deleteTrip(index) {
+      this.store.deleteTrip(index);
+      await this.$nextTick();
+      const target =
+        index > 0
+          ? document.querySelector(`[data-cy="toggle-trip-${index - 1}"]`)
+          : document.querySelector('[data-cy="add-trip"]');
+      target?.focus();
+    },
     async editTrip(tripId, index) {
       this.collapsedTripIds = this.collapsedTripIds.filter((id) => id !== tripId);
       await this.$nextTick();
@@ -247,6 +257,10 @@ export default {
   .trip-body {
     padding-left: 4rem;
   }
+}
+.trip-toggle:focus-visible {
+  outline: 3px solid var(--bs-primary);
+  outline-offset: 2px;
 }
 .trip-toggle svg {
   width: 1rem;
