@@ -128,6 +128,7 @@ import { format, isValid } from "date-fns";
 import { useVuelidate } from "@vuelidate/core";
 import { handleChangeField } from "@/helpers/handler.js";
 import { MAX_TRIPS, useNitaopStore } from "@/stores/nitaopStore";
+import { HEALTH_AUTHORITY_OPTIONS as healthAuthorityOptions } from "@/constants/nitaop-health-authorities.js";
 import { required } from "@vuelidate/validators";
 import { nitaopRoutes, routes } from "@/router/index.js";
 import ProgressBar from "@/components/ProgressBar.vue";
@@ -135,18 +136,6 @@ import NitaopTrip from "@/components/NitaopTrip.vue";
 import FieldError from "@/components/FieldError.vue";
 import pageStateService from "@/services/page-state-service.js";
 import { scrollTo, scrollToError } from "@/helpers/scroll";
-
-//the value is saved as-is and must match the MaxImage document text exactly, dashes included
-const healthAuthorityOptions = [
-  ["fha", "FHA – Fraser Health Authority"],
-  ["iha", "IHA – Interior Health Authority"],
-  ["islh", "ISLH - Island Health"],
-  ["mp", "MP – Mary Pack"],
-  ["nha", "NHA – Northern Health Authority"],
-  ["nvhb", "NVHB – Nisga’a Valley Health Authority"],
-  ["vcha", "VCHA – Vancouver Coastal Health Authority"],
-  ["phsa", "PHSA - Provincial Health Services Authority"],
-].map(([id, label]) => ({ id, label, value: label }));
 </script>
 
 <script>

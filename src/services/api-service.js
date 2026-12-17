@@ -1,6 +1,16 @@
 import axios from "axios";
 import { formatISODate, stripSpaces, stripPhoneFormatting } from "common-lib-vue";
 import { v4 as uuidv4 } from "uuid";
+import { format, isValid, set } from "date-fns";
+import { MEALS } from "@/constants/nitaop-rates.js";
+import { formatAmount } from "@/helpers/money.js";
+import {
+  count,
+  hotelAmount,
+  incidentalsAmount,
+  quantityAmount,
+  rateAmount,
+} from "@/helpers/nitaop-amounts.js";
 
 const BASE_API_PATH = "/ccup/api";
 const VALIDATE_PRACTITIONER_URL = `${BASE_API_PATH}/claims.supportDocIntegration/validatePractitioner`;
@@ -8,6 +18,7 @@ const VALIDATE_PATIENT_URL = `${BASE_API_PATH}/claims.supportDocIntegration/vali
 const SUBMIT_FORM_URL = `${BASE_API_PATH}/claims.supportDocIntegration/submitForm`;
 const SUBMIT_OVERAGE_FORM_URL = `${BASE_API_PATH}/claims.supportDocIntegration/submitFormA`;
 const SUBMIT_INPROV_FORM_URL = `${BASE_API_PATH}/claims.supportDocIntegration/submitFormAuth`;
+const SUBMIT_NITAOP_FORM_URL = `${BASE_API_PATH}/claims.supportDocIntegration/submitFormNT`;
 const SUBMIT_ATTACHMENT_URL = `${BASE_API_PATH}/submit-attachment`;
 const NITAOP_RATES_URL = `${BASE_API_PATH}/claims.supportDocIntegration/getNtPrices`;
 const NITAOP_RATES_KEY = "nitaopRates";
@@ -276,6 +287,144 @@ class ApiService {
     const headers = this._getHeaders(captchaToken);
     return this._sendPostRequest(
       `${SUBMIT_OVERAGE_FORM_URL}/${captchaStore.applicationUuid}`,
+      payload,
+      headers
+    );
+  }
+
+  //the NITAOP date-time format, e.g. 2000-11-22-15:25.123
+  _formatNitaopDateTime(date) {
+    return format(date, "yyyy-MM-dd-HH:mm.SSS");
+  }
+
+  //the trip date with its 12-hour time as one date-time; undefined when any part is missing or invalid.
+  //12 AM and 00 AM are 00:xx and 12 PM and 00 PM are 12:xx
+  _formatTripDateTime(date, hour, minute, meridiem) {
+    if (!(date instanceof Date) || !isValid(date) || !/^\d{1,2}$/.test(hour)) {
+      return undefined;
+    }
+    if (!/^\d{1,2}$/.test(minute) || !["AM", "PM"].includes(meridiem)) {
+      return undefined;
+    }
+    return this._formatNitaopDateTime(
+      set(date, {
+        hours: (Number(hour) % 12) + (meridiem === "PM" ? 12 : 0),
+        minutes: Number(minute),
+        seconds: 0,
+        milliseconds: 0,
+      })
+    );
+  }
+
+  /**
+   * Submit NITAOP claims
+   *
+   * @param {Object} formFields
+   * @param {*} formFields.practitioner
+   * @param {*} formFields.travel
+   * @param {*} formFields.claims
+   * @param {*} formFields.rates the rates loaded in Step 3, or null
+   * @param {*} captchaStore
+   * @param {*} declarations
+   * @returns
+   */
+  submitNitaopForm({ practitioner, travel, claims, rates }, captchaStore, declarations) {
+    const captchaToken = captchaStore.captchaToken;
+    const isYes = (value) => String(value).toLowerCase() === "yes";
+    const isReceivingFunding = isYes(practitioner.hasOtherFunding);
+    const isIncidentals = isYes(claims.incidentalsOnly);
+
+    const meals = {};
+    for (const { key } of MEALS) {
+      meals[`${key}Price`] = rateAmount(rates, key);
+      meals[`${key}Number`] = count(claims[key]);
+      meals[`${key}Total`] = quantityAmount(rates, claims[key], key);
+    }
+
+    const hotelCost = [
+      { nights: claims.hotelNights, costPerNight: claims.hotelCostPerNight },
+      ...claims.accommodations,
+    ].map(({ nights, costPerNight }) => ({
+      hotelNights: count(nights),
+      costNight: formatAmount(costPerNight),
+      totalAmount: hotelAmount(nights, costPerNight),
+    }));
+
+    const payload = {
+      applicationId: captchaStore.applicationUuid,
+      submissionDate: this._formatNitaopDateTime(new Date()),
+
+      firstName: practitioner.pracFirstName,
+      lastName: practitioner.pracLastName,
+      number: practitioner.pracNumber,
+      payeeNumber: practitioner.paymentNumber,
+      specialty: practitioner.specialty || undefined,
+      phone: stripPhoneFormatting(practitioner.contactPhoneNumber),
+      email: practitioner.email,
+      street: practitioner.streetAddress,
+      city: practitioner.city,
+      postalCode: stripSpaces(practitioner.postalCode),
+      province: practitioner.province,
+      isReceivingFunding,
+      fundingSource: (isReceivingFunding && practitioner.otherFundingSource) || undefined,
+      isScheduleOnCall: isYes(practitioner.isOnCall),
+
+      healthAuthority: travel.healthAuthority,
+      travelDetails: travel.trips.map((trip) => ({
+        departureDateTime: this._formatTripDateTime(
+          trip.date,
+          trip.departureHour,
+          trip.departureMinute,
+          trip.departureMeridiem
+        ),
+        communityDeparted: trip.communityDeparted,
+        communityArrived: trip.communityArrived,
+        arrivalDateTime: this._formatTripDateTime(
+          trip.date,
+          trip.arrivalHour,
+          trip.arrivalMinute,
+          trip.arrivalMeridiem
+        ),
+        patientSeen: count(trip.patientsSeen),
+      })),
+
+      isHelicopter: isYes(claims.isHelicopter),
+      airTravelExpenses: formatAmount(claims.airTravel),
+      numberOfKm: formatAmount(claims.kilometres),
+      amountPerKm: rateAmount(rates, "amountPerKm"),
+      personalVehicle: quantityAmount(rates, claims.kilometres, "amountPerKm"),
+      ferryExpenses: formatAmount(claims.ferryCost),
+      additionalItems: claims.additionalItems.map(({ description, amount }) => ({
+        description,
+        amount: formatAmount(amount),
+      })),
+      hotelCost,
+      ...meals,
+      isIncidentals,
+      incidentalsPrice: rateAmount(rates, "incidental"),
+      incidentalsTotal: incidentalsAmount(claims, rates),
+
+      attachments: this._formatAttachments(claims.documents).map((attachment) => ({
+        ...attachment,
+        //the NITAOP API counts from 1 and takes the order as a string
+        attachmentOrder: String(attachment.attachmentOrder + 1),
+      })),
+      notes: claims.note || undefined,
+      declaration1: declarations?.declarationAccuracy,
+    };
+
+    // Mock live API in Dev mode
+    if (import.meta.env.VITE_MOCK_SUBMIT_API === "true") {
+      console.log("Development Mode: Mock submitNitaopForm API");
+      console.log("payload:", payload);
+      return Promise.resolve({
+        data: { returnCode: "success" },
+      });
+    }
+
+    const headers = this._getHeaders(captchaToken);
+    return this._sendPostRequest(
+      `${SUBMIT_NITAOP_FORM_URL}/${captchaStore.applicationUuid}`,
       payload,
       headers
     );

@@ -115,6 +115,37 @@ describe("NITAOP PractitionerInfo.vue", () => {
     }
   );
 
+  it("offers the 13 provinces and territories as a select with the code as value and the name as text", () => {
+    const select = wrapper.find("select#province");
+
+    expect(select.exists()).toBe(true);
+    const options = select.findAll("option").map((o) => [o.element.value, o.text()]);
+    expect(options).toEqual([
+      ["", "Select a province"],
+      ["AB", "Alberta"],
+      ["BC", "British Columbia"],
+      ["MB", "Manitoba"],
+      ["NB", "New Brunswick"],
+      ["NL", "Newfoundland and Labrador"],
+      ["NT", "Northwest Territories"],
+      ["NS", "Nova Scotia"],
+      ["NU", "Nunavut"],
+      ["ON", "Ontario"],
+      ["PE", "Prince Edward Island"],
+      ["QC", "Quebec"],
+      ["SK", "Saskatchewan"],
+      ["YT", "Yukon"],
+    ]);
+  });
+
+  it("stores the 2-letter code, not the name, when a province is chosen", async () => {
+    const store = useNitaopStore();
+
+    await fill("province", "ON");
+
+    expect(store.formFields.practitioner.province).toBe("ON");
+  });
+
   it("shows every required-field error and does not navigate when empty", async () => {
     await clickContinue(wrapper);
 

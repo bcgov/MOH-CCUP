@@ -187,12 +187,13 @@
           />
           <FieldError :show="v$.city.$dirty && v$.city.$invalid"> City is required. </FieldError>
 
-          <InputComponent
+          <RegionSelect
             id="province"
             v-model="province"
             cypress-id="province"
-            :maxlength="'100'"
             label="Province"
+            default-option-label="Select a province"
+            :region-name="false"
             :required="true"
             class="mt-3"
             :input-style="mediumStyles"
@@ -305,6 +306,7 @@ import {
   PractitionerNumberInput,
   PhoneNumberInput,
   PostalCodeInput,
+  RegionSelect,
   phoneValidator,
 } from "common-lib-vue";
 import { nitaopNameMaxLength } from "@/constants/html-validations.js";
