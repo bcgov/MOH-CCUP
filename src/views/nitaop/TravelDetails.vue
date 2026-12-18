@@ -87,7 +87,7 @@
                   label="Delete"
                   :aria-label="`Delete Trip # ${index + 1}`"
                   :color="'white'"
-                  @click="store.deleteTrip(index)"
+                  @click="deleteTrip(index)"
                 />
               </div>
               <NitaopTrip
@@ -128,6 +128,7 @@ import { format, isValid } from "date-fns";
 import { useVuelidate } from "@vuelidate/core";
 import { handleChangeField } from "@/helpers/handler.js";
 import { MAX_TRIPS, useNitaopStore } from "@/stores/nitaopStore";
+import { HEALTH_AUTHORITY_OPTIONS as healthAuthorityOptions } from "@/constants/nitaop-health-authorities.js";
 import { required } from "@vuelidate/validators";
 import { nitaopRoutes, routes } from "@/router/index.js";
 import ProgressBar from "@/components/ProgressBar.vue";
@@ -135,18 +136,6 @@ import NitaopTrip from "@/components/NitaopTrip.vue";
 import FieldError from "@/components/FieldError.vue";
 import pageStateService from "@/services/page-state-service.js";
 import { scrollTo, scrollToError } from "@/helpers/scroll";
-
-//the value is saved as-is and must match the MaxImage document text exactly, dashes included
-const healthAuthorityOptions = [
-  ["fha", "FHA – Fraser Health Authority"],
-  ["iha", "IHA – Interior Health Authority"],
-  ["islh", "ISLH - Island Health"],
-  ["mp", "MP – Mary Pack"],
-  ["nha", "NHA – Northern Health Authority"],
-  ["nvhb", "NVHB – Nisga’a Valley Health Authority"],
-  ["vcha", "VCHA – Vancouver Coastal Health Authority"],
-  ["phsa", "PHSA - Provincial Health Services Authority"],
-].map(([id, label]) => ({ id, label, value: label }));
 </script>
 
 <script>
@@ -204,6 +193,16 @@ export default {
         trip.date instanceof Date && isValid(trip.date) ? format(trip.date, "MMM d, yyyy") : "";
       return [date, route, patients].filter(Boolean).join(" - ");
     },
+    //keep focus in the page: previous trip's toggle, else the Add community button
+    async deleteTrip(index) {
+      this.store.deleteTrip(index);
+      await this.$nextTick();
+      const target =
+        index > 0
+          ? document.querySelector(`[data-cy="toggle-trip-${index - 1}"]`)
+          : document.querySelector('[data-cy="add-trip"]');
+      target?.focus();
+    },
     async editTrip(tripId, index) {
       this.collapsedTripIds = this.collapsedTripIds.filter((id) => id !== tripId);
       await this.$nextTick();
@@ -258,6 +257,10 @@ export default {
   .trip-body {
     padding-left: 4rem;
   }
+}
+.trip-toggle:focus-visible {
+  outline: 3px solid var(--bs-primary);
+  outline-offset: 2px;
 }
 .trip-toggle svg {
   width: 1rem;

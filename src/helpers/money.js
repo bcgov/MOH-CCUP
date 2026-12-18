@@ -19,3 +19,8 @@ export const multiplyToCents = (quantity, rate) => {
 export const formatCents = (cents) => {
   return `${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, "0")}`;
 };
+
+//"12.5" -> "12.50"; "0.00" when the value is not a valid amount
+export const formatAmount = (value) => {
+  return AMOUNT.test(value) ? formatCents(toCents(value)) : "0.00";
+};

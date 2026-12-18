@@ -11,3 +11,14 @@ export const NITAOP_RATES = {
   breakfastLunchDinner: { field: "breakfastLunchDinnerPrice", max: 999.99 },
   incidental: { field: "incidentalsPrice", max: 999.99 },
 };
+
+//each key is both the store field holding the quantity and the key of its rate in NITAOP_RATES
+export const MEALS = [
+  { key: "breakfast", label: "Breakfast" },
+  { key: "lunch", label: "Lunch" },
+  { key: "dinner", label: "Dinner" },
+  { key: "breakfastLunch", label: "Breakfast and lunch" },
+  { key: "breakfastDinner", label: "Breakfast and dinner" },
+  { key: "lunchDinner", label: "Lunch and dinner" },
+  { key: "breakfastLunchDinner", label: "Breakfast, lunch and dinner" },
+];

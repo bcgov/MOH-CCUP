@@ -81,9 +81,19 @@ export const useNitaopStore = defineStore("nitaopStore", {
         documents: [],
         note: "",
       },
+      review: {
+        isDeclarationAccuracy: false,
+        referenceNumber: null,
+      },
     },
   }),
   actions: {
+    //clears the form for the next application; the rates are the same for every application, so they stay
+    resetForm() {
+      const rates = this.rates;
+      this.$reset();
+      this.rates = rates;
+    },
     addTrip() {
       this.formFields.travel.trips.push(createTrip());
     },

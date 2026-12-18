@@ -411,9 +411,10 @@ import FieldError from "@/components/FieldError.vue";
 import pageStateService from "@/services/page-state-service.js";
 import apiService from "@/services/api-service.js";
 import logService from "@/services/log-service.js";
-import { NITAOP_RATES } from "@/constants/nitaop-rates";
+import { MEALS, NITAOP_RATES } from "@/constants/nitaop-rates";
 import { extraSmallStyles, largeStyles, smallStyles } from "@/constants/input-styles";
-import { formatCents, multiplyToCents, toCents } from "@/helpers/money.js";
+import { formatCents, toCents } from "@/helpers/money.js";
+import { hotelAmount, incidentalsAmount, quantityAmount } from "@/helpers/nitaop-amounts.js";
 import { numberRangeValidator } from "@/helpers/validators.js";
 import { scrollTo, scrollToError } from "@/helpers/scroll";
 
@@ -424,17 +425,6 @@ const yesNoOptions = [
 </script>
 
 <script>
-//each key is both the store field holding the quantity and the key of its rate in NITAOP_RATES
-const MEALS = [
-  { key: "breakfast", label: "Breakfast" },
-  { key: "lunch", label: "Lunch" },
-  { key: "dinner", label: "Dinner" },
-  { key: "breakfastLunch", label: "Breakfast and lunch" },
-  { key: "breakfastDinner", label: "Breakfast and dinner" },
-  { key: "lunchDinner", label: "Lunch and dinner" },
-  { key: "breakfastLunchDinner", label: "Breakfast, lunch and dinner" },
-];
-
 const dollarsValidator = (max) => ({ amountRangeValidator: numberRangeValidator(0, max, 2) });
 const quantityValidator = { quantityRangeValidator: numberRangeValidator(0, 99) };
 
@@ -483,12 +473,10 @@ export default {
       return MEALS.some(({ key }) => Number(this.claims[key]) > 0);
     },
     hotelTotal() {
-      return formatCents(multiplyToCents(this.claims.hotelNights, this.claims.hotelCostPerNight));
+      return hotelAmount(this.claims.hotelNights, this.claims.hotelCostPerNight);
     },
     incidentalAmount() {
-      return this.claims.incidentalsOnly === "Yes" && this.rates
-        ? formatCents(toCents(this.rates.incidental))
-        : "0.00";
+      return incidentalsAmount(this.claims, this.rates);
     },
   },
   watch: {
@@ -552,7 +540,7 @@ export default {
     },
     //quantity x the rate for rateKey, as dollars; 0.00 until the rates load
     amount(quantity, rateKey) {
-      return formatCents(this.rates ? multiplyToCents(quantity, this.rates[rateKey]) : 0);
+      return quantityAmount(this.rates, quantity, rateKey);
     },
     //number fields start at 0 or 1; select that on click or focus, or typed digits are added to it or refused
     selectDefault(input) {

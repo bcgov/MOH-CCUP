@@ -125,13 +125,13 @@ export const routes = {
     path: "/nitaop/review",
     title: "Review and declaration",
     name: "NitaopReview",
-    component: () => import("@/views/nitaop/PlaceholderPage.vue"),
+    component: () => import("@/views/nitaop/ReviewPage.vue"),
   },
   NITAOP_SUBMISSION: {
     path: "/nitaop/submission",
     title: "Submission",
     name: "NitaopSubmission",
-    component: () => import("@/views/nitaop/PlaceholderPage.vue"),
+    component: () => import("@/views/nitaop/SubmissionPage.vue"),
   },
   MAINTENANCE_PAGE: {
     path: "/maintenance-page",
@@ -300,12 +300,12 @@ const router = createRouter({
     {
       path: "/nitaop/review",
       name: "NitaopReview",
-      component: () => import("@/views/nitaop/PlaceholderPage.vue"),
+      component: () => import("@/views/nitaop/ReviewPage.vue"),
     },
     {
       path: "/nitaop/submission",
       name: "NitaopSubmission",
-      component: () => import("@/views/nitaop/PlaceholderPage.vue"),
+      component: () => import("@/views/nitaop/SubmissionPage.vue"),
     },
     {
       path: "/maintenance-page",

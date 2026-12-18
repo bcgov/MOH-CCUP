@@ -29,7 +29,7 @@ export default defineConfig({
         auth: `${middleware.MIDDLEWARE_USERNAME}:${middleware.MIDDLEWARE_PASSWORD}`,
       },
       "/ccup/api/": {
-        target: "https://ccup-web-be8465-test.apps.silver.devops.gov.bc.ca/",
+        target: "https://ccup-web-be8465-dev.apps.silver.devops.gov.bc.ca/",
         changeOrigin: true,
         secure: false,
       },
