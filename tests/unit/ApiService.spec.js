@@ -530,15 +530,15 @@ describe("api-service submitNitaopForm", () => {
     expect("fundingSource" in body).toBe(false);
   });
 
-  it("omits an empty specialty and empty notes", () => {
+  it("sends an empty specialty and empty notes as empty strings", () => {
     const fields = form();
-    fields.practitioner.specialty = "";
+    fields.practitioner.specialty = null;
     fields.claims.note = "";
 
     const body = send(fields);
 
-    expect("specialty" in body).toBe(false);
-    expect("notes" in body).toBe(false);
+    expect(body.specialty).toBe("");
+    expect(body.notes).toBe("");
   });
 
   it("sends the full health authority label with its en dash", () => {
