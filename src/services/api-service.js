@@ -358,7 +358,7 @@ class ApiService {
       lastName: practitioner.pracLastName,
       number: practitioner.pracNumber,
       payeeNumber: practitioner.paymentNumber,
-      specialty: practitioner.specialty || undefined,
+      specialty: practitioner.specialty || "",
       phone: stripPhoneFormatting(practitioner.contactPhoneNumber),
       email: practitioner.email,
       street: practitioner.streetAddress,
@@ -409,7 +409,7 @@ class ApiService {
         //the NITAOP API counts from 1 and takes the order as a string
         attachmentOrder: String(attachment.attachmentOrder + 1),
       })),
-      notes: claims.note || undefined,
+      notes: claims.note || "",
       declaration1: declarations?.declarationAccuracy,
     };
 
